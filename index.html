@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Typing Speed Tester</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at center, #0f1123, #05070f);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 800px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      position: relative;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 20px;
+    }
+
+    .title-group {
+      flex: 1;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    /* Animated Circle Timer Container */
+    .timer-container {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .timer-svg circle {
+      fill: none;
+      stroke-width: 6;
+    }
+
+    .timer-track {
+      stroke: rgba(255, 255, 255, 0.05);
+    }
+
+    .timer-bar {
+      stroke: url(#timerGradient);
+      stroke-linecap: round;
+      stroke-dasharray: 251.2;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f43f5e;
+      text-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+    }
+
+    .quote-box {
+      background: rgba(10, 15, 30, 0.7);
+      padding: 26px;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      min-height: 160px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      letter-spacing: 0.3px;
+      user-select: none;
+    }
+
+    .quote-box span {
+      position: relative;
+      padding: 0 1px;
+      border-radius: 4px;
+    }
+
+    .quote-box span.correct {
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+    }
+
+    .quote-box span.incorrect {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.12);
+      text-decoration: underline wavy #ef4444;
+    }
+
+    .quote-box span.current {
+      background: #facc15;
+      color: #05070f;
+      font-weight: bold;
+      box-shadow: 0 0 15px #facc15;
+      animation: pulseCursor 1s infinite alternate;
+    }
+
+    @keyframes pulseCursor {
+      0% { opacity: 0.7; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 18px;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      outline: none;
+      resize: none;
+      font-size: 1.15rem;
+      margin-bottom: 24px;
+      background: rgba(10, 15, 30, 0.4);
+      color: #fff;
+      font-family: inherit;
+    }
+
+    textarea:focus:not(:disabled) {
+      border-color: #6366f1;
+      background: rgba(10, 15, 30, 0.8);
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+    }
+
+    textarea:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 2.4rem;
+      font-weight: 700;
+    }
+
+    #timeElapsed { color: #f43f5e; }
+    #wpm { color: #38bdf8; }
+    #accuracy { color: #34d399; }
+
+    .card p {
+      margin: 6px 0 0;
+      color: #64748b;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 150px;
+      padding: 16px 28px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    .start-btn:hover {
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+      filter: brightness(1.1);
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+    }
+
+    .reset-btn:hover {
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.4);
+      filter: brightness(1.1);
+    }
+
+    /* Modal Pop-up on finish */
+    .overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(5, 7, 15, 0.85);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .overlay h3 {
+      font-size: 2.2rem;
+      margin: 0 0 10px 0;
+      color: #facc15;
+    }
+    
+    .overlay p {
+      font-size: 1.2rem;
+      color: #cbd5e1;
+      margin: 0 0 24px 0;
+    }
+
+    @media (max-width: 600px) {
+      .header-area {
+        flex-direction: column;
+        text-align: center;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-area">
+      <div class="title-group">
+        <h1>Small improvements create great success.</h1>
+        <p class="subtitle">Complete the challenge before the dynamic clock winds down.</p>
+      </div>
+      
+      <!-- Interactive Animated SVGTimer -->
+      <div class="timer-container">
+        <svg class="timer-svg" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+          <circle class="timer-track" cx="50" cy="50" r="40"/>
+          <circle class="timer-bar" id="timerBar" cx="50" cy="50" r="40"/>
+        </svg>
+        <div class="timer-text" id="countdown">60</div>
+      </div>
+    </div>
+
+    <div class="quote-box" id="quoteDisplay"></div>
+
+    <textarea
+      id="quoteInput"
+      placeholder="Click 'Start Challenge' below to begin..."
+      disabled
+    ></textarea>
+
+    <div class="stats">
+      <div class="card">
+        <h2 id="timeElapsed">0s</h2>
+        <p>Time Active</p>
+      </div>
+      <div class="card">
+        <h2 id="wpm">0</h2>
+        <p>Words / Min</p>
+      </div>
+      <div class="card">
+        <h2 id="accuracy">100%</h2>
+        <p>Accuracy</p>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="start-btn" onclick="startTest()">Start Challenge</button>
+      <button class="reset-btn" onclick="resetTest()">Reset</button>
+    </div>
+
+    <!-- Completion / Timeout Overlay -->
+    <div class="overlay" id="resultsOverlay">
+      <h3 id="overlayTitle">Time's Up!</h3>
+      <p id="overlayDetails">Calculating terminal data...</p>
+      <button class="reset-btn" style="flex: initial;" onclick="closeOverlay()">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    // Rich, larger technical/narrative blocks
+    const paragraphs = [
+      "Deep learning is a subset of machine learning nested inside artificial intelligence. It functions through layers of artificial neural networks that mimic the structural mechanics of human brains. By driving immense datasets into processing nodes, code can organically synthesize complicated patterns, power autonomous navigation pipelines, and construct intricate linguistic interfaces.",
+      "The rapid evolution of modern web applications requires a robust architecture framework. Developers regularly scale front-end logic with micro-services, optimizing asset payloads through tree-shaking algorithms, code-splitting modules, and proactive caching protocols. Maintaining a layout that preserves fluid UI/UX continuity under pressure remains a premier industry gold standard.",
+      "In modern ecosystem restoration, biodiversity plays a pivotal defensive role against structural shifting. When native flora and fauna interact seamlessly within an untouched woodland canopy, nutrient recycling timelines normalize. Preserving these intricate environments safeguards vulnerable planetary microclimates against devastating evolutionary setbacks.",
+      "Cascading Style Sheets have completely shifted from baseline layout grids into incredibly programmatic styling frameworks. Modern engines compile intricate fluid properties like custom properties, container queries, hardware-accelerated transformation frames, and complex relational filter graphs to craft high-fidelity digital platforms dynamically."
+    ];
+
+    const TIME_LIMIT = 60; // 60 seconds time bracket
+
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const quoteInput = document.getElementById("quoteInput");
+    const countdownEl = document.getElementById("countdown");
+    const timerBar = document.getElementById("timerBar");
+    const timeElapsedEl = document.getElementById("timeElapsed");
+    const wpmEl = document.getElementById("wpm");
+    const accuracyEl = document.getElementById("accuracy");
+    const overlay = document.getElementById("resultsOverlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayDetails = document.getElementById("overlayDetails");
+
+    let currentQuote = "";
+    let startTime = null;
+    let timerInterval = null;
+    let testStarted = false;
+    let timeLeft = TIME_LIMIT;
+
+    function startTest() {
+      closeOverlay();
+      currentQuote = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+      
+      // Render text spans
+      quoteDisplay.innerHTML = "";
+      currentQuote.split("").forEach((char, index) => {
+        const span = document.createElement("span");
+        span.innerText = char;
+        if (index === 0) span.classList.add("current");
+        quoteDisplay.appendChild(span);
+      });
+
+      quoteInput.value = "";
+      quoteInput.disabled = false;
+      quoteInput.focus();
+
+      // Reset numerical parameters
+      timeLeft = TIME_LIMIT;
+      countdownEl.textContent = timeLeft;
+      timerBar.style.strokeDashoffset = 0;
+      timeElapsedEl.textContent = "0s";
+      wpmEl.textContent = "0";
+      accuracyEl.textContent = "100%";
+
+      startTime = null;
+      testStarted = false;
+      clearInterval(timerInterval);
+    }
+
+    function resetTest() {
+      clearInterval(timerInterval);
+      closeOverlay();
+      quoteDisplay.innerHTML = "Click Start to pull a paragraph assignment.";
+      quoteInput.value = "";
+      quoteInput.disabled = true;
+      countdownEl.textContent = TIME_LIMIT;
+      timerBar.style.strokeDashoffset = 0;
+      timeElapsedEl.textContent = "0s";
+      wpmEl.textContent = "0";
+      accuracyEl.textContent = "100%";
+      startTime = null;
+      testStarted = false;
+    }
+
+    quoteInput.addEventListener("input", () => {
+      if (!testStarted) {
+        testStarted = true;
+        startTime = new Date();
+        timerInterval = setInterval(runClock, 1000);
+      }
+
+      const enteredText = quoteInput.value;
+      const quoteChars = quoteDisplay.querySelectorAll("span");
+      let correctChars = 0;
+      let totalTyped = enteredText.length;
+
+      quoteChars.forEach((span, index) => {
+        const typedChar = enteredText[index];
+        span.classList.remove("correct", "incorrect", "current");
+
+        if (typedChar == null) {
+          if (index === enteredText.length) {
+            span.classList.add("current");
+          }
+        } else if (typedChar === span.innerText) {
+          span.classList.add("correct");
+          correctChars++;
+        } else {
+          span.classList.add("incorrect");
+        }
+      });
+
+      // Update Live statistics
+      const dynamicElapsedSeconds = Math.max(1, Math.floor((new Date() - startTime) / 1000));
+      const wordsTyped = enteredText.trim().length / 5;
+      const currentWpm = Math.round((wordsTyped / dynamicElapsedSeconds) * 60);
+      const currentAccuracy = totalTyped > 0 ? Math.round((correctChars / totalTyped) * 100) : 100;
+
+      wpmEl.textContent = currentWpm;
+      accuracyEl.textContent = currentAccuracy + "%";
+
+      // AUTOMATIC SUBMISSION: Early Complete Check
+      if (enteredText === currentQuote) {
+        finishTest(true);
+      }
+    });
+
+    function runClock() {
+      if (!startTime) return;
+      
+      const secondsPassed = Math.floor((new Date() - startTime) / 1000);
+      timeLeft = TIME_LIMIT - secondsPassed;
+      
+      timeElapsedEl.textContent = secondsPassed + "s";
+
+      if (timeLeft >= 0) {
+        countdownEl.textContent = timeLeft;
+        // Radial progress mapping (Circumference of r=40 is ~251.2)
+        const offset = (secondsPassed / TIME_LIMIT) * 251.2;
+        timerBar.style.strokeDashoffset = offset;
+      }
+
+      // AUTOMATIC SUBMISSION: Out of Time Check
+      if (timeLeft <= 0) {
+        finishTest(false);
+      }
+    }
+
+    function finishTest(completedEarly) {
+      clearInterval(timerInterval);
+      quoteInput.disabled = true;
+
+      // Frame text based on trigger context
+      if (completedEarly) {
+        overlayTitle.textContent = "Challenge Cleared! 🎉";
+        overlayDetails.textContent = `Excellent job! Score: ${wpmEl.textContent} WPM with ${accuracyEl.textContent} accuracy.`;
+      } else {
+        overlayTitle.textContent = "Time's Expired! ⏳";
+        overlayDetails.textContent = `You ran out of time. Ending Score: ${wpmEl.textContent} WPM with ${accuracyEl.textContent} accuracy.`;
+      }
+      
+      overlay.classList.add("show");
+    }
+
+    function closeOverlay() {
+      overlay.classList.remove("show");
+    }
+
+    // Initialize layout placeholder text
+    quoteDisplay.innerHTML = "Click the 'Start Challenge' controller below to generate your target typing layout.";
+  </script>
+</body>
+</html>
